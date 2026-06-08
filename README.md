@@ -1,7 +1,9 @@
 # Felicity Event Management System
-## Design & Analysis of Software Systems - Assignment 1
-
 A comprehensive MERN stack application for managing university fest events, registrations, and participant interactions.
+
+**[Live Demo](link_to_your_deployed_app)** | **[Video Walkthrough](link_to_video_if_any)**
+
+![App Screenshot](link_to_a_screenshot_of_your_dashboard_or_homepage)
 
 ---
 
@@ -19,7 +21,7 @@ A comprehensive MERN stack application for managing university fest events, regi
 | **socket.io** | Real-time bidirectional communication. Used to implement the **Team Chat** feature. |
 | **nodemailer** | Email service. Used for sending registration confirmations and reset tokens. |
 | **axios** | Promise-based HTTP client. Used for verifying ReCAPTCHA tokens with Google servers. |
-| **cors** | Cross-Origin Resource Sharing. Enables the frontend (Vercel) to communicate with the backend (Render). |
+| **cors** | Cross-Origin Resource Sharing. Enables the frontend to communicate with the backend. |
 | **qrcode** | QR Code generation. Used to generate unique check-in codes for confirmed participants. |
 
 ### **Frontend (React)**
@@ -29,7 +31,7 @@ A comprehensive MERN stack application for managing university fest events, regi
 | **react-router-dom** | Declarative routing. Handles protected routes (Admin/Organizer only) and navigation. |
 | **axios** | HTTP client. Simplifies API requests and interceptors for attaching JWT tokens automatically. |
 | **socket.io-client** | Client-side library for connecting to the real-time chat server. |
-| **react-google-recaptcha** | Component wrapper for Google ReCAPTCHA v2. simplfies integration for Bot Protection. |
+| **react-google-recaptcha** | Component wrapper for Google ReCAPTCHA v2. Simplifies integration for Bot Protection. |
 | **chart.js / react-chartjs-2** | Data visualization. Used in Organizer Analytics to display registration trends and revenue. |
 | **bootstrap / react-bootstrap** | CSS Framework. Accelerates UI development with responsive grid and pre-built components. |
 | **moment** | Date manipulation. Used for formatting event dates and countdowns. |
@@ -41,45 +43,43 @@ A comprehensive MERN stack application for managing university fest events, regi
 ### **Tier A: Core Advanced Features**
 
 #### **1. Hackathon Team Registration**
-*   **Description**: Enables participants to form teams, invite members via code, and register as a group.
-*   **Design Choices**: Adopted a "Leader-Centric" model where the creator becomes the team leader. Invite codes were chosen over email invites for simplicity and to prevent spam.
-*   **Technical Decisions**: 
-    *   Implemented atomic checks in `registrationController`: A team is only "Confirmed" when all members join AND constraints (size min/max) are met.
-    *   Used MongoDB nested schemas (`team.teamMembers`) to keep team data localized to the registration document.
+* **Description**: Enables participants to form teams, invite members via code, and register as a group.
+* **Design Choices**: Adopted a "Leader-Centric" model where the creator becomes the team leader. Invite codes were chosen over email invites for simplicity and to prevent spam.
+* **Technical Decisions**: 
+    * Implemented atomic checks in `registrationController`: A team is only "Confirmed" when all members join AND constraints (size min/max) are met.
+    * Used MongoDB nested schemas (`team.teamMembers`) to keep team data localized to the registration document.
 
 #### **2. Merchandise Payment Approval Workflow**
-*   **Description**: A manual verification system where users upload payment screenshots, and Organizers approve/reject them.
-*   **Design Choices**: Decided against a payment gateway to simulate real-world "college fest" scenarios where UPI/Cash is common. Users upload proof, status becomes `Pending`.
-*   **Technical Decisions**: 
-    *   Used `multer` to store proof images with unique timestamps.
-    *   State Machine approach: `Pending` -> `Approved` (Decrements Stock, Generates QR) OR `Rejected` (Resets status, notifies user).
+* **Description**: A manual verification system where users upload payment screenshots, and Organizers approve/reject them.
+* **Design Choices**: Decided against a payment gateway to simulate real-world "college fest" scenarios where UPI/Cash is common. Users upload proof, status becomes `Pending`.
+* **Technical Decisions**: 
+    * Used `multer` to store proof images with unique timestamps.
+    * State Machine approach: `Pending` -> `Approved` (Decrements Stock, Generates QR) OR `Rejected` (Resets status, notifies user).
 
 ### **Tier B: Real-Time & Communication**
 
 #### **1. Organizer Password Reset Workflow**
-*   **Description**: Organizers cannot reset their own passwords; they must request a reset from the Admin.
-*   **Design Choices**: Centralized security model. Organizers are high-privilege accounts; allowing self-service resets increases takeover risk. Admin acts as the gatekeeper.
-*   **Technical Decisions**:
-    *   Created `PasswordResetRequest` model to track request status (`Pending`, `Approved`, `Rejected`).
-    *   Admin dashboard fetches pending requests; approval triggers a secure random password generation sent via email or displayed to Admin.
+* **Description**: Organizers cannot reset their own passwords; they must request a reset from the Admin.
+* **Design Choices**: Centralized security model. Organizers are high-privilege accounts; allowing self-service resets increases takeover risk. Admin acts as the gatekeeper.
+* **Technical Decisions**:
+    * Created `PasswordResetRequest` model to track request status (`Pending`, `Approved`, `Rejected`).
+    * Admin dashboard fetches pending requests; approval triggers a secure random password generation sent via email or displayed to Admin.
 
 #### **2. Team Chat**
-*   **Description**: Real-time chat room for confirmed hackathon team members.
-*   **Design Choices**: Chat is scoped strictly to the `TeamID`. Only accepted members can join the socket room.
-*   **Technical Decisions**:
-    *   **Socket.io Namespaces/Rooms**: Each team joins a unique room `team_<teamId>`.
-    *   **Persistence**: Messages are stored in MongoDB (`Message` model) so history is available upon page reload.
-    *   **Typing Indicators**: Broadcasted `typing` events to room members for better UX.
+* **Description**: Real-time chat room for confirmed hackathon team members.
+* **Design Choices**: Chat is scoped strictly to the `TeamID`. Only accepted members can join the socket room.
+* **Technical Decisions**:
+    * **Socket.io Namespaces/Rooms**: Each team joins a unique room `team_<teamId>`.
+    * **Persistence**: Messages are stored in MongoDB (`Message` model) so history is available upon page reload.
+    * **Typing Indicators**: Broadcasted `typing` events to room members for better UX.
 
 ### **Tier C: Integration & Enhancements**
 
 #### **1. Bot Protection (Google ReCAPTCHA)**
-*   **Description**: Integration of Google ReCAPTCHA v2 on Login and Registration forms.
-*   **Design Choices**: Selected "Checkbox" (v2) over invisible (v3) to provide clear user feedback during high-traffic registration periods.
-*   **Technical Decisions**:
-    *   **Dual Validation**: Frontend ensures the checkbox is clicked before submit. Backend (`middleware/verifyCaptcha`) verifies the token with Google API before processing the request.
-
-
+* **Description**: Integration of Google ReCAPTCHA v2 on Login and Registration forms.
+* **Design Choices**: Selected "Checkbox" (v2) over invisible (v3) to provide clear user feedback during high-traffic registration periods.
+* **Technical Decisions**:
+    * **Dual Validation**: Frontend ensures the checkbox is clicked before submit. Backend (`middleware/verifyCaptcha`) verifies the token with Google API before processing the request.
 
 ---
 
@@ -105,7 +105,7 @@ FRONTEND_URL=http://localhost:3000
 npm run seed
 
 # Start Server
-npm start
+npm run dev
 ```
 
 ### 2. Frontend Setup
@@ -113,9 +113,9 @@ npm start
 cd frontend
 npm install
 
-# Create .env file:
-REACT_APP_API_URL=http://localhost:5000/api
-REACT_APP_RECAPTCHA_SITE_KEY=your_google_site_key
+# Create .env file
+echo "REACT_APP_API_URL=http://localhost:5000/api" > .env
+echo "REACT_APP_RECAPTCHA_SITE_KEY=your_google_site_key" >> .env
 
 # Start Application
 npm start
@@ -123,65 +123,19 @@ npm start
 
 The application will launch at `http://localhost:3000`.
 
-### 3. Default Credentials (from Seed)
-*   **Admin**: `admin@felicity.com` / `Admin@123456`
-*   **Organizer**: `music_club@felicity.com` / `Music@123`
-*   **Participant**: `monica@example.com` / `Password@123`
+### 🔑 Default Credentials (After Seeding)
+* **Admin**: `admin@felicity.com` / `Admin@123456`
+* **Organizer**: `music_club@felicity.com` / `Music@123`
+* **Participant**: `monica@example.com` / `Password@123`
+
+> *Organizers can be dynamically created by signing in as Admin and using the dashboard.*
 
 ---
-
-## 🌍 Deployment
-
-See `deployment.txt` for detailed instructions on deploying to Render (Backend) and Vercel (Frontend).
-
-
-cd <project-root>
-```
-
-#### 2. Backend Setup
-```bash
-cd backend
-
-# Install dependencies
-npm install
-
-# Create .env file (already created)
-# Make sure MongoDB is running
-
-# Seed the database with sample data
-npm run seed
-
-# Start development server
-npm run dev
-```
-
-#### 3. Frontend Setup
-```bash
-cd frontend
-
-# Install dependencies (already done)
-npm install
-
-# Create .env file
-echo "REACT_APP_API_URL=http://localhost:5000/api" > .env
-
-# Start development server
-npm start
-```
-
-## 🔑 Default Credentials (After Seeding)
-
-### Admin
-- **Email**: admin@felicity.com
-- **Password**: Admin@123456
-
-> Organizers are no longer pre-seeded. Sign in as admin and create organizer accounts from the dashboard.
-
 
 ## 📚 API Documentation
 
 ### Base URL
-```
+```text
 http://localhost:5000/api
 ```
 
@@ -231,38 +185,42 @@ http://localhost:5000/api
 - `POST /feedback/:eventId` - Submit feedback
 - `GET /feedback/:eventId` - Get event feedback
 
+---
+
 ## 🎨 Features by Role
 
 ### Participant
--  Browse and search events
--  Filter by type, eligibility, date
--  Register for events
--  Team registration for hackathons
--  View registration history
--  Submit feedback after events
--  Follow clubs/organizers
--  Participate in discussions
--  Get personalized recommendations
+- Browse and search events
+- Filter by type, eligibility, date
+- Register for events
+- Team registration for hackathons
+- View registration history
+- Submit feedback after events
+- Follow clubs/organizers
+- Participate in discussions
+- Get personalized recommendations
 
 ### Organizer
--  Create and manage events
--  Draft/Publish workflow
--  Custom registration forms
--  Merchandise event management
--  View participant lists
--  Mark attendance
--  Approve/reject payments
--  View analytics and statistics
--  Export registration data
--  Manage discussions
+- Create and manage events
+- Draft/Publish workflow
+- Custom registration forms
+- Merchandise event management
+- View participant lists
+- Mark attendance
+- Approve/reject payments
+- View analytics and statistics
+- Export registration data
+- Manage discussions
 
 ### Admin
--  Create organizer accounts
--  Manage organizers
--  View system statistics
--  Approve password reset requests
--  View all participants
--  Monitor all events
+- Create organizer accounts
+- Manage organizers
+- View system statistics
+- Approve password reset requests
+- View all participants
+- Monitor all events
+
+---
 
 ## 🔐 Security Features
 
@@ -273,6 +231,8 @@ http://localhost:5000/api
 - MongoDB injection prevention
 - CORS configuration
 - Environment variable protection
+
+---
 
 ## 📊 Database Models
 
@@ -302,57 +262,16 @@ http://localhost:5000/api
 - Pin functionality
 - Organizer announcements
 
-
-
-## 🛠️ Development
-
-### Running Tests
-```bash
-# Backend tests (to be implemented)
-cd backend
-npm test
-
-# Frontend tests (to be implemented)
-cd frontend
-npm test
-```
-
-### Code Structure Best Practices
-- **Controllers**: Handle business logic
-- **Services**: API communication layer
-- **Middleware**: Reusable request processing
-- **Models**: Data structure and validation
-- **Components**: Reusable UI elements
-- **Pages**: Route-based components
-
-## 📝 Environment Variables
-
-### Backend (.env)
-```
-NODE_ENV=development
-PORT=5000
-MONGO_URI=mongodb://localhost:27017/felicity_events
-JWT_SECRET=your_jwt_secret_here
-JWT_EXPIRE=7d
-FRONTEND_URL=http://localhost:3000
-ADMIN_EMAIL=admin@felicity.com
-ADMIN_PASSWORD=Admin@123456
-```
-
-### Frontend (.env)
-```
-REACT_APP_API_URL=http://localhost:5000/api
-```
+---
 
 ## 🚢 Deployment
 
 ### Backend Deployment (Heroku/Railway/Render)
-1. Set environment variables
-2. Ensure MongoDB Atlas connection
-3. Deploy using platform CLI or Git integration
+1. Set environment variables.
+2. Ensure MongoDB Atlas connection.
+3. Deploy using platform CLI or Git integration.
 
 ### Frontend Deployment (Vercel/Netlify)
 1. Build the app: `npm run build`
-2. Set REACT_APP_API_URL to production backend URL
-3. Deploy build folder
-
+2. Set `REACT_APP_API_URL` to production backend URL.
+3. Deploy build folder.
